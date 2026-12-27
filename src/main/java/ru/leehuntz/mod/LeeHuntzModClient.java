@@ -2,60 +2,53 @@ package ru.leehuntz.mod;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.BlockItem;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
-import ru.leehuntz.mod.mixin.ClientPlayerInteractionManagerAccessor;
-import ru.leehuntz.mod.mixin.MinecraftClientAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import ru.leehuntz.mod.mixin.MinecraftAccessor;
+import ru.leehuntz.mod.mixin.MultiPlayerGameModeAccessor;
 
 /**
- * LeeHuntz Mod: always-on client helpers. No menu, commands, or keybinds.
+ * LeeHuntz Mod for Minecraft 26.3.
+ * All helpers are always enabled. No GUI, commands or keybinds are added.
  */
 public final class LeeHuntzModClient implements ClientModInitializer {
-    // Two game ticks between allowed place attempts: up to 10 attempts per second at 20 TPS.
-    private static final int PLACE_INTERVAL_TICKS = 2;
-    private static int placeTickCounter;
-
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(LeeHuntzModClient::onEndClientTick);
     }
 
-    private static void onEndClientTick(MinecraftClient client) {
-        if (client.player == null || client.world == null || client.interactionManager == null) {
-            placeTickCounter = 0;
+    private static void onEndClientTick(Minecraft minecraft) {
+        if (minecraft.player == null || minecraft.level == null || minecraft.gameMode == null) {
             return;
         }
 
-        // Auto Sprint: W works on ground, while jumping/in the air, and during creative flight.
-        if (client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
-            client.player.setSprinting(true);
+        // Automatically request sprint while W is held. Vanilla/server rules still apply.
+        if (minecraft.options.keyUp.isDown()) {
+            minecraft.player.setSprinting(true);
         }
 
-        boolean lookingAtRealBlock = client.crosshairTarget instanceof BlockHitResult hit
+        boolean lookingAtSolidBlock = minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK
-                && !client.world.getBlockState(hit.getBlockPos()).isAir();
+                && !minecraft.level.getBlockState(hit.getBlockPos()).isAir();
 
-        // Remove the client-side delay before starting to break the next targeted block.
-        if (client.options.attackKey.isPressed() && lookingAtRealBlock) {
-            ((ClientPlayerInteractionManagerAccessor) client.interactionManager)
-                    .leehuntzmod$setBlockBreakingCooldown(0);
+        // Remove the local right-click delay only when holding a block and targeting
+        // a real block. Normal vanilla placement checks still decide whether placement
+        // is possible; no packet or position is fabricated for placement in mid-air.
+        boolean holdingBlock = minecraft.player.getMainHandItem().getItem() instanceof BlockItem
+                || minecraft.player.getOffhandItem().getItem() instanceof BlockItem;
+
+        if (minecraft.options.keyUse.isDown() && holdingBlock && lookingAtSolidBlock) {
+            ((MinecraftAccessor) minecraft).leehuntzmod$setRightClickDelay(0);
         }
 
-        boolean holdingBlock = client.player.getMainHandStack().getItem() instanceof BlockItem
-                || client.player.getOffHandStack().getItem() instanceof BlockItem;
-
-        // The helper only speeds up normal placement when the crosshair hits a real block.
-        // Vanilla still checks replaceability, collision, reach, game mode, and server rules.
-        if (client.options.useKey.isPressed() && holdingBlock && lookingAtRealBlock) {
-            placeTickCounter++;
-            if (placeTickCounter >= PLACE_INTERVAL_TICKS) {
-                ((MinecraftClientAccessor) client).leehuntzmod$setItemUseCooldown(0);
-                placeTickCounter = 0;
-            }
-        } else {
-            placeTickCounter = 0;
+        // Remove the local delay between block-breaking attempts while a real block
+        // is targeted. The server remains authoritative over mining speed.
+        if (minecraft.options.keyAttack.isDown() && lookingAtSolidBlock) {
+            MultiPlayerGameMode gameMode = minecraft.gameMode;
+            ((MultiPlayerGameModeAccessor) gameMode).leehuntzmod$setDestroyDelay(0);
         }
     }
 }
