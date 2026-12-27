@@ -136,7 +136,9 @@ public final class LeeHuntzMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 1) {
+        // GLFW uses button 0 for left-click and button 1 for right-click.
+        // All menu tabs, switches and the close control use the left mouse button.
+        if (event.button() != 0) {
             return super.mouseClicked(event, doubleClick);
         }
 
