@@ -1,9 +1,13 @@
 package ru.leehuntz.mod;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -12,43 +16,68 @@ import ru.leehuntz.mod.mixin.MultiPlayerGameModeAccessor;
 
 /**
  * LeeHuntz Mod for Minecraft 26.3.
- * All helpers are always enabled. No GUI, commands or keybinds are added.
+ * Client settings are changed in the rounded menu opened with 0.
  */
 public final class LeeHuntzModClient implements ClientModInitializer {
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath("leehuntzmod", "main")
+    );
+
+    private static final KeyMapping OPEN_MENU = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                    "key.leehuntzmod.open_menu",
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_0,
+                    CATEGORY
+            )
+    );
+
     @Override
     public void onInitializeClient() {
+        ModConfig.load();
         ClientTickEvents.END_CLIENT_TICK.register(LeeHuntzModClient::onEndClientTick);
     }
 
     private static void onEndClientTick(Minecraft minecraft) {
+        while (OPEN_MENU.consumeClick()) {
+            if (minecraft.gui.screen() instanceof LeeHuntzMenuScreen) {
+                minecraft.gui.setScreen(null);
+            } else if (minecraft.gui.screen() == null) {
+                minecraft.setScreenAndShow(new LeeHuntzMenuScreen());
+            }
+        }
+
         if (minecraft.player == null || minecraft.level == null || minecraft.gameMode == null) {
             return;
         }
 
-        // Automatically request sprint while W is held. Vanilla/server rules still apply.
-        if (minecraft.options.keyUp.isDown()) {
+        if (ModConfig.autoSprint
+                && minecraft.options.keyUp.isDown()
+                && !minecraft.player.isShiftKeyDown()) {
             minecraft.player.setSprinting(true);
         }
 
-        boolean lookingAtSolidBlock = minecraft.hitResult instanceof BlockHitResult hit
+        boolean lookingAtRealBlock = minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK
                 && !minecraft.level.getBlockState(hit.getBlockPos()).isAir();
 
-        // Remove the local right-click delay only when holding a block and targeting
-        // a real block. Normal vanilla placement checks still decide if placement
-        // is possible; no packet or position is fabricated for placement in mid-air.
         boolean holdingBlock = minecraft.player.getMainHandItem().getItem() instanceof BlockItem
                 || minecraft.player.getOffhandItem().getItem() instanceof BlockItem;
 
-        if (minecraft.options.keyUse.isDown() && holdingBlock && lookingAtSolidBlock) {
+        // Only shorten the local delay when aiming at a real block and holding a block item.
+        // Vanilla still validates the placement face, collision, reach and game mode.
+        if (ModConfig.fastPlace
+                && minecraft.options.keyUse.isDown()
+                && holdingBlock
+                && lookingAtRealBlock) {
             ((MinecraftAccessor) minecraft).leehuntzmod$setRightClickDelay(0);
         }
 
-        // Remove the local delay between block-breaking attempts while a real block
-        // is targeted. The server remains authoritative over mining speed.
-        if (minecraft.options.keyAttack.isDown() && lookingAtSolidBlock) {
-            MultiPlayerGameMode gameMode = minecraft.gameMode;
-            ((MultiPlayerGameModeAccessor) gameMode).leehuntzmod$setDestroyDelay(0);
+        // Fast block breaking affects only the local client-side cooldown/progress.
+        if (ModConfig.fastBreak
+                && minecraft.options.keyAttack.isDown()
+                && lookingAtRealBlock) {
+            ((MultiPlayerGameModeAccessor) minecraft.gameMode).leehuntzmod$setDestroyDelay(0);
         }
     }
 }
