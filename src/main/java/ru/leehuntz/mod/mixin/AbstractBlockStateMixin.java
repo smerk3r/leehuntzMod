@@ -1,34 +1,33 @@
 package ru.leehuntz.mod.mixin;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.world.BlockView;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(AbstractBlock.AbstractBlockState.class)
+/**
+ * Multiplies client-side mining progress by five while actively targeting
+ * the block being mined. Server-side validation is not changed.
+ */
+@Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class AbstractBlockStateMixin {
-    /**
-     * Speeds up the local mining-progress calculation by 5x while the player is
-     * actively targeting a block. Only the client-side player is affected.
-     * Multiplayer servers remain authoritative and can reject early break packets.
-     */
-    @Inject(method = "calcBlockBreakingDelta", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getDestroyProgress", at = @At("RETURN"), cancellable = true)
     private void leehuntzmod$boostMiningProgress(
-            PlayerEntity player,
-            BlockView world,
+            Player player,
+            BlockGetter level,
             BlockPos pos,
             CallbackInfoReturnable<Float> cir
     ) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == player
-                && client.options.attackKey.isPressed()
-                && client.crosshairTarget instanceof BlockHitResult hit
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == player
+                && minecraft.options.keyAttack.isDown()
+                && minecraft.hitResult instanceof BlockHitResult hit
                 && hit.getBlockPos().equals(pos)) {
             cir.setReturnValue(Math.min(1.0F, cir.getReturnValue() * 5.0F));
         }
