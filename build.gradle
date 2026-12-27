@@ -21,6 +21,7 @@ dependencies {
 }
 
 def modVersion = project.version
+def archiveName = project.base.archivesName.get()
 
 processResources {
     inputs.property 'version', modVersion
@@ -45,6 +46,6 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
     from('LICENSE') {
-        rename { "${it}_${project.base.archivesName.get()}" }
+        rename { "${it}_${archiveName}" }
     }
 }
