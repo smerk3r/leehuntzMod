@@ -23,8 +23,6 @@ import java.util.Set;
  */
 public final class LeeHuntzModClient implements ClientModInitializer {
     private static final Set<String> FAST_THROWABLES = Set.of(
-            "splash_potion",
-            "lingering_potion",
             "experience_bottle"
     );
 
