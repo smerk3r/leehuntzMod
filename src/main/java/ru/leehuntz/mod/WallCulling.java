@@ -11,15 +11,15 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Visibility cache for wall culling. Each mob is ray-tested at most once per
- * client tick; partially visible mobs remain visible.
+ * Lightweight visibility cache for mobs hidden behind solid geometry.
+ * Visibility is refreshed every four client ticks instead of ray-testing
+ * every mob on every frame/tick.
  */
 public final class WallCulling {
-    private record CachedVisibility(boolean hidden) {
+    private record CachedVisibility(boolean hidden, long checkedAtTick) {
     }
 
     private static final Map<Mob, CachedVisibility> CACHE = new WeakHashMap<>();
-    private static long cacheTick = Long.MIN_VALUE;
 
     private WallCulling() {
     }
@@ -31,14 +31,15 @@ public final class WallCulling {
         }
 
         long tick = minecraft.level.getGameTime();
-        if (tick != cacheTick) {
-            CACHE.clear();
-            cacheTick = tick;
+        CachedVisibility cached = CACHE.get(mob);
+        if (cached != null && tick - cached.checkedAtTick() < 4) {
+            return cached.hidden();
         }
 
-        CachedVisibility cached = CACHE.get(mob);
-        if (cached != null) {
-            return cached.hidden();
+        // Bound cache growth in unusually crowded scenes. Weak keys also allow
+        // removed mobs to be garbage-collected without keeping references alive.
+        if (CACHE.size() > 512) {
+            CACHE.clear();
         }
 
         Vec3 camera = new Vec3(cameraX, cameraY, cameraZ);
@@ -47,8 +48,8 @@ public final class WallCulling {
         double middleZ = (box.minZ + box.maxZ) * 0.5;
         double height = box.maxY - box.minY;
 
-        // Test the head, torso and lower body so a mob peeking around a wall
-        // is not incorrectly removed from the render list.
+        // A mob is hidden only if all three sample points are blocked.
+        // This keeps partially visible mobs from popping out behind corners.
         boolean hidden = isBlocked(minecraft, camera,
                 new Vec3(middleX, box.minY + height * 0.82, middleZ))
                 && isBlocked(minecraft, camera,
@@ -56,7 +57,7 @@ public final class WallCulling {
                 && isBlocked(minecraft, camera,
                 new Vec3(middleX, box.minY + height * 0.18, middleZ));
 
-        CACHE.put(mob, new CachedVisibility(hidden));
+        CACHE.put(mob, new CachedVisibility(hidden, tick));
         return hidden;
     }
 
