@@ -5,7 +5,7 @@
   "client": [
     "MinecraftClientAccessor",
     "ClientPlayerInteractionManagerAccessor",
-    "ClientPlayerInteractionManagerMixin"
+    "AbstractBlockStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1
