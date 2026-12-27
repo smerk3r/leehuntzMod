@@ -3,18 +3,23 @@
   "id": "leehuntzmod",
   "version": "${version}",
   "name": "LeeHuntz Mod",
-  "description": "Автоматический спринт, ускоренная установка и разрушение блоков. Без GUI.",
+  "description": "Auto Sprint, Fast Place and Fast Break. No GUI.",
   "authors": ["LeeHuntz"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "client": ["ru.leehuntz.mod.LeeHuntzModClient"]
   },
-  "mixins": ["leehuntzmod.mixins.json"],
+  "mixins": [
+    {
+      "config": "leehuntzmod.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
-    "fabricloader": ">=0.18.1",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
