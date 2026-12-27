@@ -122,7 +122,7 @@ public final class LeeHuntzMenuScreen extends Screen {
                     new Feature("fastBreak", "Fast Break", "Ускоряет клиентский прогресс разрушения блоков", ModConfig.fastBreak)
             );
             case 2 -> List.of(
-                    new Feature("fastThrow", "Fast Throwables", "Быстрый бросок зелий, XP, снежков и жемчуга", ModConfig.fastThrow)
+                    new Feature("fastThrow", "Fast Throwables", "Быстрый бросок метательных зелий и бутылочек опыта", ModConfig.fastThrow)
             );
             case 3 -> List.of(
                     new Feature("wallCulling", "Wall Culling", "Не обрабатывает мобов, закрытых сплошной стеной", ModConfig.wallCulling),

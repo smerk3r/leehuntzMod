@@ -25,11 +25,7 @@ public final class LeeHuntzModClient implements ClientModInitializer {
     private static final Set<String> FAST_THROWABLES = Set.of(
             "splash_potion",
             "lingering_potion",
-            "experience_bottle",
-            "snowball",
-            "egg",
-            "ender_pearl",
-            "wind_charge"
+            "experience_bottle"
     );
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
