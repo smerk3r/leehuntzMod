@@ -35,7 +35,7 @@ public final class LeeHuntzModClient implements ClientModInitializer {
                 && !minecraft.level.getBlockState(hit.getBlockPos()).isAir();
 
         // Remove the local right-click delay only when holding a block and targeting
-        // a real block. Normal vanilla placement checks still decide whether placement
+        // a real block. Normal vanilla placement checks still decide if placement
         // is possible; no packet or position is fabricated for placement in mid-air.
         boolean holdingBlock = minecraft.player.getMainHandItem().getItem() instanceof BlockItem
                 || minecraft.player.getOffhandItem().getItem() instanceof BlockItem;
