@@ -3,7 +3,7 @@
   "id": "leehuntzmod",
   "version": "${version}",
   "name": "LeeHuntz Mod",
-  "description": "Auto Sprint, Fast Place and Fast Break. No GUI.",
+  "description": "Auto Sprint, Fast Place, Fast Break, rounded settings menu and optional rendering optimizations.",
   "authors": ["LeeHuntz"],
   "license": "MIT",
   "environment": "client",
