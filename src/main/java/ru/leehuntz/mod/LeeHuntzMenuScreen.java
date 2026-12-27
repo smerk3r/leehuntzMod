@@ -1,5 +1,6 @@
 package ru.leehuntz.mod;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -136,9 +137,9 @@ public final class LeeHuntzMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // GLFW uses button 0 for left-click and button 1 for right-click.
-        // All menu tabs, switches and the close control use the left mouse button.
-        if (event.button() != 0) {
+        // MouseButtonEvent exposes Minecraft's 1-based mouse input code,
+        // not GLFW's raw zero-based callback index.
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseClicked(event, doubleClick);
         }
 
