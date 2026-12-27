@@ -23,7 +23,9 @@ import java.util.Set;
  */
 public final class LeeHuntzModClient implements ClientModInitializer {
     private static final Set<String> FAST_THROWABLES = Set.of(
-            "experience_bottle"
+            "experience_bottle",
+            "splash_potion",
+            "lingering_potion"
     );
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
