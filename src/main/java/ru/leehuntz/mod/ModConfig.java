@@ -19,8 +19,10 @@ public final class ModConfig {
     public static boolean autoSprint = true;
     public static boolean fastPlace = true;
     public static boolean fastBreak = true;
+    public static boolean fastThrow = true;
     public static boolean wallCulling = true;
     public static boolean reduceParticles = false;
+    public static boolean staticClouds = false;
 
     private ModConfig() {
     }
@@ -37,8 +39,10 @@ public final class ModConfig {
         autoSprint = readBoolean("autoSprint", true);
         fastPlace = readBoolean("fastPlace", true);
         fastBreak = readBoolean("fastBreak", true);
+        fastThrow = readBoolean("fastThrow", true);
         wallCulling = readBoolean("wallCulling", true);
         reduceParticles = readBoolean("reduceParticles", false);
+        staticClouds = readBoolean("staticClouds", false);
     }
 
     private static boolean readBoolean(String key, boolean fallback) {
@@ -50,8 +54,10 @@ public final class ModConfig {
         VALUES.setProperty("autoSprint", Boolean.toString(autoSprint));
         VALUES.setProperty("fastPlace", Boolean.toString(fastPlace));
         VALUES.setProperty("fastBreak", Boolean.toString(fastBreak));
+        VALUES.setProperty("fastThrow", Boolean.toString(fastThrow));
         VALUES.setProperty("wallCulling", Boolean.toString(wallCulling));
         VALUES.setProperty("reduceParticles", Boolean.toString(reduceParticles));
+        VALUES.setProperty("staticClouds", Boolean.toString(staticClouds));
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -68,8 +74,10 @@ public final class ModConfig {
             case "autoSprint" -> autoSprint = !autoSprint;
             case "fastPlace" -> fastPlace = !fastPlace;
             case "fastBreak" -> fastBreak = !fastBreak;
+            case "fastThrow" -> fastThrow = !fastThrow;
             case "wallCulling" -> wallCulling = !wallCulling;
             case "reduceParticles" -> reduceParticles = !reduceParticles;
+            case "staticClouds" -> staticClouds = !staticClouds;
             default -> {
                 return;
             }

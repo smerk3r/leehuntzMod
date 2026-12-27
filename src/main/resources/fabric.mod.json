@@ -3,7 +3,7 @@
   "id": "leehuntzmod",
   "version": "${version}",
   "name": "LeeHuntz Mod",
-  "description": "Auto Sprint, Fast Place, Fast Break, rounded settings menu and optional rendering optimizations.",
+  "description": "Auto Sprint, fast block interactions, fast throwable items, static clouds and client rendering optimizations.",
   "authors": ["LeeHuntz"],
   "license": "MIT",
   "environment": "client",

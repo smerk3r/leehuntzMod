@@ -15,7 +15,7 @@ public final class LeeHuntzMenuScreen extends Screen {
     private static final int PANEL_WIDTH = 660;
     private static final int PANEL_HEIGHT = 430;
     private static final int SIDEBAR_WIDTH = 158;
-    private static final String[] TABS = {"Движение", "Блоки", "FPS"};
+    private static final String[] TABS = {"Движение", "Блоки", "PvP", "FPS", "Небо"};
 
     private int selectedTab;
     private int panelX;
@@ -49,7 +49,6 @@ public final class LeeHuntzMenuScreen extends Screen {
 
         graphics.fillGradient(0, 0, width, height, 0xD90A0D18, 0xE8070912);
 
-        // Soft shadow and the rounded main surface.
         rounded(graphics, panelX + 3, panelY + 5, panelWidth, panelHeight, 19, 0x50000000);
         rounded(graphics, panelX, panelY, panelWidth, panelHeight, 19, 0xF0171B2A);
         rounded(graphics, panelX + 1, panelY + 1, panelWidth - 2, 58, 18, 0xFF20263A);
@@ -122,9 +121,15 @@ public final class LeeHuntzMenuScreen extends Screen {
                     new Feature("fastPlace", "Fast Place", "Сокращает задержку обычной установки блоков", ModConfig.fastPlace),
                     new Feature("fastBreak", "Fast Break", "Ускоряет клиентский прогресс разрушения блоков", ModConfig.fastBreak)
             );
-            default -> List.of(
+            case 2 -> List.of(
+                    new Feature("fastThrow", "Fast Throwables", "Быстрый бросок зелий, XP, снежков и жемчуга", ModConfig.fastThrow)
+            );
+            case 3 -> List.of(
                     new Feature("wallCulling", "Wall Culling", "Не обрабатывает мобов, закрытых сплошной стеной", ModConfig.wallCulling),
                     new Feature("reduceParticles", "Reduced Particles", "Уменьшает количество создаваемых частиц", ModConfig.reduceParticles)
+            );
+            default -> List.of(
+                    new Feature("staticClouds", "Static Clouds", "Фиксирует движение облаков; включи Fancy в настройках видео", ModConfig.staticClouds)
             );
         };
     }
