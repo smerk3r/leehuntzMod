@@ -5,7 +5,9 @@
   "client": [
     "MinecraftAccessor",
     "MultiPlayerGameModeAccessor",
-    "AbstractBlockStateMixin"
+    "AbstractBlockStateMixin",
+    "EntityRenderDispatcherMixin",
+    "ParticleEngineMixin"
   ],
   "injectors": {
     "defaultRequire": 1
