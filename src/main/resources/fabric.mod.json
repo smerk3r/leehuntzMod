@@ -3,7 +3,7 @@
   "id": "ilyastroymods",
   "version": "${version}",
   "name": "ilyastroymods",
-  "description": "Клиентский мод с переключаемыми функциями, GUI и локальными тренировочными NPC.",
+  "description": "Клиентский Fabric-мод с GUI, переключаемыми функциями и сетевым менеджером разрешённых ботов.",
   "authors": ["smerk3r"],
   "license": "MIT",
   "environment": "client",

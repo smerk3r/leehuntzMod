@@ -17,9 +17,9 @@ public final class ModConfig {
     public static boolean autoSprint = true;
     public static boolean fastPlace = true;
     public static boolean fastBreak = true;
-    public static int botCount = 3;
-    public static int botIntervalSeconds = 2;
-    public static String botName = "Nick";
+    public static int botCount = 1;
+    public static String botName = "Popka";
+    public static String botServerAddress = "";
 
     private ModConfig() {
     }
@@ -37,9 +37,9 @@ public final class ModConfig {
         autoSprint = Boolean.parseBoolean(properties.getProperty("autoSprint", "true"));
         fastPlace = Boolean.parseBoolean(properties.getProperty("fastPlace", "true"));
         fastBreak = Boolean.parseBoolean(properties.getProperty("fastBreak", "true"));
-        botCount = parseInt(properties.getProperty("botCount"), 3, 1, LocalNpcManager.MAX_BOTS);
-        botIntervalSeconds = parseInt(properties.getProperty("botIntervalSeconds"), 2, 1, 10);
-        botName = sanitizeName(properties.getProperty("botName", "Nick"));
+        botCount = parseInt(properties.getProperty("botCount"), 1, 1, BotManager.MAX_BOTS);
+        botName = sanitizeName(properties.getProperty("botName", "Popka"));
+        botServerAddress = properties.getProperty("botServerAddress", "");
     }
 
     public static void save() {
@@ -48,8 +48,8 @@ public final class ModConfig {
         properties.setProperty("fastPlace", Boolean.toString(fastPlace));
         properties.setProperty("fastBreak", Boolean.toString(fastBreak));
         properties.setProperty("botCount", Integer.toString(botCount));
-        properties.setProperty("botIntervalSeconds", Integer.toString(botIntervalSeconds));
         properties.setProperty("botName", sanitizeName(botName));
+        properties.setProperty("botServerAddress", botServerAddress == null ? "" : botServerAddress.trim());
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -72,7 +72,7 @@ public final class ModConfig {
     public static String sanitizeName(String name) {
         String clean = name == null ? "" : name.replaceAll("[^A-Za-z0-9_]", "");
         if (clean.isBlank()) {
-            clean = "Nick";
+            clean = "Popka";
         }
         return clean.substring(0, Math.min(12, clean.length()));
     }
