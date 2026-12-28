@@ -41,8 +41,11 @@ public final class BotsScreen extends Screen {
         passwordField = new TextFieldWidget(textRenderer, left, top + 132, 300, 20, Text.literal("Пароль"));
         passwordField.setMaxLength(128);
         passwordField.setPlaceholder(Text.literal("Пароль, выданный администратором"));
-        passwordField.setRenderTextProvider((value, firstCharacterIndex) ->
-                textRenderer.trimToWidth("•".repeat(value.length()), 290));
+        passwordField.addFormatter((value, firstCharacterIndex) -> {
+            String masked = "•".repeat(value.length());
+            int start = Math.min(firstCharacterIndex, masked.length());
+            return textRenderer.trimToWidth(masked.substring(start), 290);
+        });
         addDrawableChild(passwordField);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("−"), button -> {
