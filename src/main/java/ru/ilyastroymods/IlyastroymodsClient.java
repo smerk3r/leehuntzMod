@@ -21,9 +21,9 @@ public final class IlyastroymodsClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath("ilyastroymods", "main")
     );
 
-    // Minecraft 26.3 uses SDL scancodes; KEY_0 is the top-row 0 key.
+    // Minecraft 26.3 uses SDL scancodes; KEY_RSHIFT is the right Shift key.
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
-            new KeyMapping("key.ilyastroymods.open_gui", InputConstants.KEY_RIGHT_SHIFT, CATEGORY)
+            new KeyMapping("key.ilyastroymods.open_gui", InputConstants.KEY_RSHIFT, CATEGORY)
     );
 
     @Override
