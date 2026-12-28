@@ -23,11 +23,12 @@ public final class IlyastroymodsClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath("ilyastroymods", "main")
     );
 
+    // GLFW_KEY_0: верхняя клавиша 0 в цифровом ряду клавиатуры.
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.ilyastroymods.open_gui",
-                    InputConstants.Type.KEYBOARD,
-                    344,
+                    InputConstants.Type.KEYSYM,
+                    48,
                     CATEGORY
             )
     );
@@ -38,7 +39,13 @@ public final class IlyastroymodsClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BotManager.stopAll());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
-                if (client.player != null && client.gui.screen() == null) {
+                if (client.player == null) {
+                    continue;
+                }
+
+                if (client.gui.screen() instanceof MainScreen) {
+                    client.gui.setScreen(null);
+                } else if (client.gui.screen() == null) {
                     client.gui.setScreen(new MainScreen());
                 }
             }
