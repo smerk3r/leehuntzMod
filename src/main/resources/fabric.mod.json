@@ -3,7 +3,7 @@
   "id": "ilyastroymods",
   "version": "${version}",
   "name": "ilyastroymods",
-  "description": "Клиентский Fabric-мод с GUI, переключаемыми функциями и сетевым менеджером разрешённых ботов.",
+  "description": "Клиентский Fabric-мод с GUI и переключаемыми функциями.",
   "authors": ["smerk3r"],
   "license": "MIT",
   "environment": "client",
@@ -12,9 +12,9 @@
   },
   "mixins": ["ilyastroymods.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.18.1",
-    "minecraft": "~1.21.11",
-    "java": ">=21",
-    "fabric-api": "*"
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.165.0"
   }
 }
