@@ -5,6 +5,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Style;
 import ru.ilyastroymods.BotManager;
 import ru.ilyastroymods.ModConfig;
 
@@ -44,7 +46,7 @@ public final class BotsScreen extends Screen {
         passwordField.addFormatter((value, firstCharacterIndex) -> {
             String masked = "•".repeat(value.length());
             int start = Math.min(firstCharacterIndex, masked.length());
-            return textRenderer.trimToWidth(masked.substring(start), 290);
+            return OrderedText.styledForwardsVisitedString(masked.substring(start), Style.EMPTY);
         });
         addDrawableChild(passwordField);
 
