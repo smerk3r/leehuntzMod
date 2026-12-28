@@ -1,4 +1,4 @@
-package ru.leehuntz.mod.mixin;
+package ru.ilyastroymods.mixin;
 
 import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(MinecraftClient.class)
 public interface MinecraftClientAccessor {
     @Accessor("itemUseCooldown")
-    void leehuntzmod$setItemUseCooldown(int cooldown);
+    void ilyastroymods$setItemUseCooldown(int cooldown);
 }

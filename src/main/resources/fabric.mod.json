@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "id": "leehuntzmod",
+  "id": "ilyastroymods",
   "version": "${version}",
-  "name": "LeeHuntz Mod",
-  "description": "Автоматический спринт, ускоренная установка и разрушение блоков. Без GUI.",
-  "authors": ["LeeHuntz"],
+  "name": "ilyastroymods",
+  "description": "Клиентский мод с переключаемыми функциями, GUI и локальными тренировочными NPC.",
+  "authors": ["smerk3r"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["ru.leehuntz.mod.LeeHuntzModClient"]
+    "client": ["ru.ilyastroymods.IlyastroymodsClient"]
   },
-  "mixins": ["leehuntzmod.mixins.json"],
+  "mixins": ["ilyastroymods.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "~1.21.11",

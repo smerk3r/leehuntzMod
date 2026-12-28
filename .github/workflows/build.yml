@@ -1,4 +1,4 @@
-name: Build LeeHuntz Mod
+name: Build ilyastroymods
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: leehuntzmod-minecraft-1.21.11
+          name: ilyastroymods-minecraft-1.21.11
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
