@@ -23,7 +23,7 @@ public final class IlyastroymodsClient implements ClientModInitializer {
 
     // Minecraft 26.3 uses SDL scancodes; KEY_0 is the top-row 0 key.
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
-            new KeyMapping("key.ilyastroymods.open_gui", InputConstants.KEY_0, CATEGORY)
+            new KeyMapping("key.ilyastroymods.open_gui", InputConstants.KEY_RIGHT_SHIFT, CATEGORY)
     );
 
     @Override
