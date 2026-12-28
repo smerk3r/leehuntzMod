@@ -12,7 +12,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import ru.ilyastroymods.gui.MainScreen;
-import ru.ilyastroymods.mixin.ClientPlayerInteractionManagerAccessor;
 import ru.ilyastroymods.mixin.MinecraftClientAccessor;
 
 public final class IlyastroymodsClient implements ClientModInitializer {
@@ -27,7 +26,7 @@ public final class IlyastroymodsClient implements ClientModInitializer {
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.ilyastroymods.open_gui",
-                    InputConstants.Type.KEYBOARD,
+                    InputConstants.Type.KEYSYM,
                     48,
                     CATEGORY
             )
@@ -77,11 +76,6 @@ public final class IlyastroymodsClient implements ClientModInitializer {
         boolean lookingAtRealBlock = client.hitResult instanceof BlockHitResult hit
                 && hit.getType() == HitResult.Type.BLOCK
                 && !client.level.getBlockState(hit.getBlockPos()).isAir();
-
-        if (ModConfig.fastBreak && client.options.keyAttack.isDown() && lookingAtRealBlock) {
-            ((ClientPlayerInteractionManagerAccessor) client.gameMode)
-                    .ilyastroymods$setBlockBreakingCooldown(0);
-        }
 
         boolean holdingBlock = client.player.getMainHandItem().getItem() instanceof BlockItem
                 || client.player.getOffhandItem().getItem() instanceof BlockItem;
