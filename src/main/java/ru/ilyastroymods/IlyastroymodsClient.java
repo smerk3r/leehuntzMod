@@ -27,7 +27,7 @@ public final class IlyastroymodsClient implements ClientModInitializer {
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.ilyastroymods.open_gui",
-                    InputConstants.Type.KEYSYM,
+                    InputConstants.Type.KEYBOARD,
                     48,
                     CATEGORY
             )
