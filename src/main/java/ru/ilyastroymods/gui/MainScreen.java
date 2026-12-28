@@ -54,7 +54,7 @@ public final class MainScreen extends Screen {
         int pillX = x + PANEL_W - 40 - pillW - 8;
         rounded(graphics, pillX, y + 7, pillW, 24, 9,
                 enabled ? 0xFF277B69 : 0xFF6B4050);
-        graphics.drawString(font, Component.literal(title), x + 11, y + 14, 0xFFF0F4FC);
+        graphics.centeredText(font, Component.literal(title), x + 105, y + 15, 0xFFF0F4FC);
         graphics.centeredText(font, Component.literal(enabled ? "ВКЛ" : "ВЫКЛ"),
                 pillX + pillW / 2, y + 15, 0xFFFFFFFF);
     }
