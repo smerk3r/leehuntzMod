@@ -4,9 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -18,12 +19,16 @@ public final class IlyastroymodsClient implements ClientModInitializer {
     private static final int PLACE_INTERVAL_TICKS = 2;
     private static int placeTickCounter;
 
-    private static final KeyMapping OPEN_GUI = KeyBindingHelper.registerKeyBinding(
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath("ilyastroymods", "main")
+    );
+
+    private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.ilyastroymods.open_gui",
-                    InputConstants.Type.KEYSYM,
+                    InputConstants.Type.KEYBOARD,
                     InputConstants.KEY_RIGHT_SHIFT,
-                    KeyMapping.Category.MISC
+                    CATEGORY
             )
     );
 
@@ -33,8 +38,8 @@ public final class IlyastroymodsClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BotManager.stopAll());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
-                if (client.player != null && client.screen == null) {
-                    client.setScreen(new MainScreen());
+                if (client.player != null && client.gui.screen() == null) {
+                    client.gui.setScreen(new MainScreen());
                 }
             }
             onEndClientTick(client);

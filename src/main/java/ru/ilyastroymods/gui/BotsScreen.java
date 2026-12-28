@@ -1,12 +1,10 @@
 package ru.ilyastroymods.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.ChatFormatting;
 import ru.ilyastroymods.BotManager;
 import ru.ilyastroymods.ModConfig;
 
@@ -42,9 +40,7 @@ public final class BotsScreen extends Screen {
 
         passwordField = new EditBox(font, left, top + 132, 300, 20, Component.literal("Пароль"));
         passwordField.setMaxLength(128);
-        passwordField.setHint(Component.literal("Пароль заранее созданного аккаунта"));
-        passwordField.setFormatter((value, firstCharacterIndex) ->
-                FormattedCharSequence.forward("•".repeat(value.length()), ChatFormatting.WHITE));
+        passwordField.setHint(Component.literal("Пароль созданного администратором аккаунта"));
         addRenderableWidget(passwordField);
 
         addRenderableWidget(Button.builder(Component.literal("−"), button -> {
@@ -76,7 +72,8 @@ public final class BotsScreen extends Screen {
                 BotManager.stopAll()).bounds(left, top + 256, 300, 22).build());
 
         addRenderableWidget(Button.builder(Component.literal("Назад"), button ->
-                minecraft.setScreen(new MainScreen())).bounds(left, top + 284, 300, 22).build());
+                Minecraft.getInstance().gui.setScreen(new MainScreen()))
+                .bounds(left, top + 284, 300, 22).build());
     }
 
     private void captureFields() {
@@ -94,36 +91,24 @@ public final class BotsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
-        int left = width / 2 - 165;
-        int top = height / 2 - 174;
-        graphics.fill(left, top, left + 330, top + 350, 0xE51A1C27);
-
-        graphics.drawCenteredString(font, Component.literal("Подключения разрешённых ботов"),
-                width / 2, top + 12, 0xFFFFFFFF);
-        graphics.drawString(font, Component.literal("IP / адрес сервера"), left + 15, top + 31,
-                0xFFE0E0EA, false);
-        graphics.drawString(font, Component.literal("Базовый ник"), left + 15, top + 75,
-                0xFFE0E0EA, false);
-        graphics.drawString(font, Component.literal("Пароль подготовленного аккаунта"), left + 15, top + 119,
-                0xFFE0E0EA, false);
-        graphics.drawString(font, Component.literal("Количество: " + count + " / " + BotManager.MAX_BOTS),
-                left + 78, top + 176, 0xFFE0E0EA, false);
-        graphics.drawString(font, Component.literal("Аккаунты должны быть созданы администратором."),
-                left + 15, top + 224, 0xFFB7B7C7, false);
-        graphics.drawString(font, Component.literal("Пример ников: "
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                                   int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.centeredText(font, Component.literal("IP сервера"), width / 2, height / 2 - 116, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.literal("Базовый ник"), width / 2, height / 2 - 72, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.literal("Пароль аккаунта"), width / 2, height / 2 - 28, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.literal("Количество: " + count + " / " + BotManager.MAX_BOTS),
+                width / 2, height / 2 + 16, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.literal("Пример: "
                         + ModConfig.sanitizeName(baseNameField == null ? ModConfig.botName : baseNameField.getValue())
                         + "_1, _2, _3"),
-                left + 15, top + 240, 0xFFB7B7C7, false);
-
+                width / 2, height / 2 + 82, 0xFFB7B7C7);
         String info = screenMessage.isBlank() ? BotManager.getLastMessage() : screenMessage;
-        graphics.drawString(font, Component.literal(info), left + 15, top + 312, 0xFFB7B7C7, false);
-        int lineY = top + 326;
+        graphics.centeredText(font, Component.literal(info), width / 2, height / 2 + 116, 0xFFB7B7C7);
+        int y = height / 2 + 132;
         for (String line : BotManager.getStatusLines()) {
-            graphics.drawString(font, Component.literal(line), left + 15, lineY, 0xFFE0E0EA, false);
-            lineY += 11;
+            graphics.centeredText(font, Component.literal(line), width / 2, y, 0xFFE0E0EA);
+            y += 11;
         }
-        super.render(graphics, mouseX, mouseY, delta);
     }
 }

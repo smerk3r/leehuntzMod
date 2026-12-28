@@ -1,6 +1,6 @@
 package ru.ilyastroymods.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -29,9 +29,11 @@ public final class MainScreen extends Screen {
                 value -> ModConfig.fastBreak = value, left, top + 56));
 
         addRenderableWidget(Button.builder(Component.literal("Боты"), button ->
-                minecraft.setScreen(new BotsScreen())).bounds(left, top + 92, buttonWidth, 22).build());
+                Minecraft.getInstance().gui.setScreen(new BotsScreen()))
+                .bounds(left, top + 92, buttonWidth, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), button ->
-                minecraft.setScreen(null)).bounds(left, top + 120, buttonWidth, 22).build());
+                Minecraft.getInstance().gui.setScreen(null))
+                .bounds(left, top + 120, buttonWidth, 22).build());
     }
 
     private Button toggleButton(String title, Supplier<Boolean> getter,
@@ -46,18 +48,5 @@ public final class MainScreen extends Screen {
 
     private static Component toggleLabel(String title, boolean enabled) {
         return Component.literal(title + ": " + (enabled ? "ВКЛ" : "ВЫКЛ"));
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
-        int left = width / 2 - 150;
-        int top = height / 2 - 105;
-        graphics.fill(left, top, left + 300, top + 180, 0xE51A1C27);
-        graphics.drawCenteredString(font, Component.literal("ilyastroymods"),
-                width / 2, top + 12, 0xFFFFFFFF);
-        graphics.drawCenteredString(font, Component.literal("Right Shift — открыть меню"),
-                width / 2, top + 27, 0xFFB7B7C7);
-        super.render(graphics, mouseX, mouseY, delta);
     }
 }
