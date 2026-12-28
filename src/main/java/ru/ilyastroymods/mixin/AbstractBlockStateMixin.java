@@ -1,31 +1,31 @@
 package ru.ilyastroymods.mixin;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.ilyastroymods.ModConfig;
 
-@Mixin(AbstractBlock.AbstractBlockState.class)
+@Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class AbstractBlockStateMixin {
-    @Inject(method = "calcBlockBreakingDelta", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getDestroyProgress", at = @At("RETURN"), cancellable = true)
     private void ilyastroymods$boostMiningProgress(
-            PlayerEntity player,
-            BlockView world,
+            Player player,
+            BlockGetter world,
             BlockPos pos,
             CallbackInfoReturnable<Float> cir
     ) {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (ModConfig.fastBreak
                 && client.player == player
-                && client.options.attackKey.isPressed()
-                && client.crosshairTarget instanceof BlockHitResult hit
+                && client.options.keyAttack.isDown()
+                && client.hitResult instanceof BlockHitResult hit
                 && hit.getBlockPos().equals(pos)) {
             cir.setReturnValue(Math.min(1.0F, cir.getReturnValue() * 5.0F));
         }
