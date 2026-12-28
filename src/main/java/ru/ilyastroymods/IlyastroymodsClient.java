@@ -27,7 +27,7 @@ public final class IlyastroymodsClient implements ClientModInitializer {
             new KeyMapping(
                     "key.ilyastroymods.open_gui",
                     InputConstants.Type.KEYBOARD,
-                    InputConstants.KEY_RIGHT_SHIFT,
+                    344,
                     CATEGORY
             )
     );
