@@ -8,28 +8,21 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import ru.ilyastroymods.gui.MainScreen;
 import ru.ilyastroymods.mixin.MinecraftClientAccessor;
 
 public final class IlyastroymodsClient implements ClientModInitializer {
-    private static final int PLACE_INTERVAL_TICKS = 2;
-    private static int placeTickCounter;
+    private static final int USE_INTERVAL_TICKS = 2;
+    private static int useTickCounter;
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("ilyastroymods", "main")
     );
 
-    // GLFW_KEY_0: верхняя клавиша 0 в цифровом ряду клавиатуры.
     private static final KeyMapping OPEN_GUI = KeyMappingHelper.registerKeyMapping(
-            new KeyMapping(
-                    "key.ilyastroymods.open_gui",
-                    InputConstants.Type.KEYSYM,
-                    48,
-                    CATEGORY
-            )
+            new KeyMapping("key.ilyastroymods.open_gui", InputConstants.Type.KEYSYM, 48, CATEGORY)
     );
 
     @Override
@@ -39,10 +32,7 @@ public final class IlyastroymodsClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(IlyastroymodsClient::onStartClientTick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
-                if (client.player == null) {
-                    continue;
-                }
-
+                if (client.player == null) continue;
                 if (client.gui.screen() instanceof MainScreen) {
                     client.gui.setScreen(null);
                 } else if (client.gui.screen() == null) {
@@ -54,13 +44,8 @@ public final class IlyastroymodsClient implements ClientModInitializer {
     }
 
     private static void onStartClientTick(Minecraft client) {
-        if (client.player == null || client.level == null || client.gameMode == null) {
-            return;
-        }
+        if (client.player == null || client.level == null || client.gameMode == null) return;
 
-        // Apply auto-sprint before the local player processes movement input.
-        // This avoids setting sprint after the movement tick, where vanilla can
-        // immediately overwrite the state and make auto-sprint feel intermittent.
         if (ModConfig.autoSprint && client.options.keyUp.isDown()
                 && !client.player.isShiftKeyDown()) {
             client.player.setSprinting(true);
@@ -69,26 +54,29 @@ public final class IlyastroymodsClient implements ClientModInitializer {
 
     private static void onEndClientTick(Minecraft client) {
         if (client.player == null || client.level == null || client.gameMode == null) {
-            placeTickCounter = 0;
+            useTickCounter = 0;
             return;
         }
 
-        boolean lookingAtRealBlock = client.hitResult instanceof BlockHitResult hit
-                && hit.getType() == HitResult.Type.BLOCK
-                && !client.level.getBlockState(hit.getBlockPos()).isAir();
+        Item main = client.player.getMainHandItem().getItem();
+        Item off = client.player.getOffhandItem().getItem();
+        boolean holdingFastUseItem = isFastUseItem(main) || isFastUseItem(off);
 
-        boolean holdingBlock = client.player.getMainHandItem().getItem() instanceof BlockItem
-                || client.player.getOffhandItem().getItem() instanceof BlockItem;
-
-        if (ModConfig.fastPlace && client.options.keyUse.isDown()
-                && holdingBlock && lookingAtRealBlock) {
-            placeTickCounter++;
-            if (placeTickCounter >= PLACE_INTERVAL_TICKS) {
+        if (ModConfig.fastUse && client.options.keyUse.isDown() && holdingFastUseItem) {
+            useTickCounter++;
+            if (useTickCounter >= USE_INTERVAL_TICKS) {
                 ((MinecraftClientAccessor) client).ilyastroymods$setItemUseCooldown(0);
-                placeTickCounter = 0;
+                useTickCounter = 0;
             }
         } else {
-            placeTickCounter = 0;
+            useTickCounter = 0;
         }
+    }
+
+    private static boolean isFastUseItem(Item item) {
+        return item == Items.EXPERIENCE_BOTTLE
+                || item == Items.POTION
+                || item == Items.SPLASH_POTION
+                || item == Items.LINGERING_POTION;
     }
 }
