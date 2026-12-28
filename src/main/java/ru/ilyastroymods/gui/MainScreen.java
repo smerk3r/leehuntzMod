@@ -39,7 +39,7 @@ public final class MainScreen extends Screen {
         drawToggle(graphics, mouseX, mouseY, 0, "Auto Sprint", ModConfig.autoSprint);
         drawToggle(graphics, mouseX, mouseY, 1, "Быстрые зелья и опыт", ModConfig.fastUse);
 
-        graphics.centeredText(font, Component.literal("Удерживай ПКМ • меню открывается на 0"),
+        graphics.centeredText(font, Component.literal("Удерживай ПКМ • меню открывается на Right Shift"),
                 width / 2, panelY + PANEL_H - 20, 0xFF9EB6D5);
         graphics.centeredText(font, Component.literal("Зелья, взрывные зелья, туманные зелья, XP"),
                 width / 2, panelY + PANEL_H - 37, 0xFFB8DDFB);
