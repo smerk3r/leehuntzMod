@@ -2,7 +2,9 @@ package ru.ilyastroymods.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.platform.InputConstants;
 import ru.ilyastroymods.ModConfig;
 
 public final class MainScreen extends Screen {
@@ -75,8 +77,13 @@ public final class MainScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+            return super.mouseClicked(event, doubleClick);
+        }
+
+        double mouseX = event.x();
+        double mouseY = event.y();
         for (int i = 0; i < 2; i++) {
             int y = panelY + 69 + i * 49;
             if (inside(mouseX, mouseY, panelX + 20, y, PANEL_W - 40, ROW_H)) {
@@ -86,7 +93,7 @@ public final class MainScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
