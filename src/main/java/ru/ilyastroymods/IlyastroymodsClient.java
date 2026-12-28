@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
@@ -37,6 +38,7 @@ public final class IlyastroymodsClient implements ClientModInitializer {
     public void onInitializeClient() {
         ModConfig.load();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> BotManager.stopAll());
+        ClientTickEvents.START_CLIENT_TICK.register(IlyastroymodsClient::onStartClientTick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_GUI.consumeClick()) {
                 if (client.player == null) {
@@ -53,15 +55,24 @@ public final class IlyastroymodsClient implements ClientModInitializer {
         });
     }
 
+    private static void onStartClientTick(Minecraft client) {
+        if (client.player == null || client.level == null || client.gameMode == null) {
+            return;
+        }
+
+        // Apply auto-sprint before the local player processes movement input.
+        // This avoids setting sprint after the movement tick, where vanilla can
+        // immediately overwrite the state and make auto-sprint feel intermittent.
+        if (ModConfig.autoSprint && client.options.keyUp.isDown()
+                && !client.player.isShiftKeyDown()) {
+            client.player.setSprinting(true);
+        }
+    }
+
     private static void onEndClientTick(Minecraft client) {
         if (client.player == null || client.level == null || client.gameMode == null) {
             placeTickCounter = 0;
             return;
-        }
-
-        if (ModConfig.autoSprint && client.options.keyUp.isDown()
-                && !client.player.isShiftKeyDown()) {
-            client.player.setSprinting(true);
         }
 
         boolean lookingAtRealBlock = client.hitResult instanceof BlockHitResult hit
