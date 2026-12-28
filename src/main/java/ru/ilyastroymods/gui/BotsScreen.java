@@ -33,25 +33,29 @@ public final class BotsScreen extends Screen {
         addDrawableChild(baseNameField);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("−"), button -> {
+            captureBaseName();
             count = Math.max(1, count - 1);
             clearAndInit();
         }).dimensions(left, top + 91, 42, 22).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> {
+            captureBaseName();
             count = Math.min(LocalNpcManager.MAX_BOTS, count + 1);
             clearAndInit();
         }).dimensions(left + 258, top + 91, 42, 22).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("−"), button -> {
+            captureBaseName();
             intervalSeconds = Math.max(1, intervalSeconds - 1);
             clearAndInit();
         }).dimensions(left, top + 124, 42, 22).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> {
+            captureBaseName();
             intervalSeconds = Math.min(10, intervalSeconds + 1);
             clearAndInit();
         }).dimensions(left + 258, top + 124, 42, 22).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Создать ботов"), button -> {
-            ModConfig.botName = baseNameField.getText();
+            captureBaseName();
             ModConfig.botCount = count;
             ModConfig.botIntervalSeconds = intervalSeconds;
             ModConfig.save();
@@ -65,6 +69,12 @@ public final class BotsScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Назад"), button ->
                 client.setScreen(new MainScreen())).dimensions(left, top + 220, 300, 22).build());
+    }
+
+    private void captureBaseName() {
+        if (baseNameField != null) {
+            ModConfig.botName = ModConfig.sanitizeName(baseNameField.getText());
+        }
     }
 
     @Override
@@ -85,7 +95,7 @@ public final class BotsScreen extends Screen {
                 left + 15, top + 151, 0xFFB7B7C7, false);
         context.drawText(textRenderer, Text.literal("Создано: "
                         + LocalNpcManager.getActiveCount(MinecraftClient.getInstance())),
-                left + 15, top + 194, 0xFFB7B7C7, false);
+                left + 15, height / 2 + 121, 0xFFB7B7C7, false);
         super.render(context, mouseX, mouseY, delta);
     }
 }

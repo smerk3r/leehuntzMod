@@ -19,6 +19,8 @@ public final class LocalNpcManager {
     private static final List<Integer> ACTIVE_ENTITY_IDS = new ArrayList<>();
     private static ClientWorld trackedWorld;
     private static int pendingCount;
+    private static int spawnTotal;
+    private static int spawnedThisBatch;
     private static int spawnDelayTicks;
     private static int spawnIntervalTicks = 40;
     private static int nextEntityId = -20_000;
@@ -33,6 +35,8 @@ public final class LocalNpcManager {
             trackedWorld = client.world;
             ACTIVE_ENTITY_IDS.clear();
             pendingCount = 0;
+            spawnTotal = 0;
+            spawnedThisBatch = 0;
             spawnDelayTicks = 0;
             nextNameIndex = 1;
         }
@@ -64,11 +68,13 @@ public final class LocalNpcManager {
             return;
         }
 
-        removeAll(client);
+        clearInternal(client);
         trackedWorld = client.world;
         activeBaseName = ModConfig.sanitizeName(baseName);
         nextNameIndex = 1;
         pendingCount = Math.max(1, Math.min(MAX_BOTS, amount));
+        spawnTotal = pendingCount;
+        spawnedThisBatch = 0;
         spawnIntervalTicks = Math.max(20, Math.min(200, intervalSeconds * 20));
         spawnDelayTicks = 0;
 
@@ -77,7 +83,16 @@ public final class LocalNpcManager {
     }
 
     public static void removeAll(MinecraftClient client) {
+        clearInternal(client);
+        if (client.player != null) {
+            client.player.sendMessage(Text.literal("ilyastroymods: локальные NPC удалены."), true);
+        }
+    }
+
+    private static void clearInternal(MinecraftClient client) {
         pendingCount = 0;
+        spawnTotal = 0;
+        spawnedThisBatch = 0;
         spawnDelayTicks = 0;
 
         if (client.world != null && client.world == trackedWorld) {
@@ -88,9 +103,6 @@ public final class LocalNpcManager {
 
         ACTIVE_ENTITY_IDS.clear();
         nextNameIndex = 1;
-        if (client.player != null) {
-            client.player.sendMessage(Text.literal("ilyastroymods: локальные NPC удалены."), true);
-        }
     }
 
     public static int getActiveCount(MinecraftClient client) {
@@ -114,13 +126,13 @@ public final class LocalNpcManager {
         GameProfile profile = new GameProfile(profileId, name);
         OtherClientPlayerEntity npc = new OtherClientPlayerEntity(client.world, profile);
 
-        int index = ACTIVE_ENTITY_IDS.size();
+        int index = spawnedThisBatch++;
         double yawRadians = Math.toRadians(client.player.getYaw());
         double forwardX = -Math.sin(yawRadians);
         double forwardZ = Math.cos(yawRadians);
         double sideX = -forwardZ;
         double sideZ = forwardX;
-        double rowOffset = index - (Math.max(1, pendingCount + index + 1) - 1) / 2.0;
+        double rowOffset = index - (spawnTotal - 1) / 2.0;
 
         double x = client.player.getX() + forwardX * 3.0 + sideX * rowOffset * 1.6;
         double z = client.player.getZ() + forwardZ * 3.0 + sideZ * rowOffset * 1.6;
