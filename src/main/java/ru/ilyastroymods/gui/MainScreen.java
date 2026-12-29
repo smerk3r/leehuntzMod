@@ -9,7 +9,7 @@ import ru.ilyastroymods.ModConfig;
 
 public final class MainScreen extends Screen {
     private static final int PANEL_W = 330;
-    private static final int PANEL_H = 205;
+    private static final int PANEL_H = 150;
     private static final int ROW_H = 38;
     private int panelX;
     private int panelY;
@@ -33,22 +33,20 @@ public final class MainScreen extends Screen {
 
         graphics.centeredText(font, Component.literal("❄ ILYASTROY MODS ❄"),
                 width / 2, panelY + 16, 0xFFFFF1D6);
-        graphics.centeredText(font, Component.literal("Зимняя панель • 1.26.3"),
+        graphics.centeredText(font, Component.literal("Minecraft 26.3 • версия 3.0.1"),
                 width / 2, panelY + 34, 0xFFB8DDFB);
 
-        drawToggle(graphics, mouseX, mouseY, 0, "Auto Sprint", ModConfig.autoSprint);
-        drawToggle(graphics, mouseX, mouseY, 1, "Быстрые зелья и опыт", ModConfig.fastUse);
-
-        graphics.centeredText(font, Component.literal("Удерживай ПКМ • меню открывается на Right Shift"),
-                width / 2, panelY + PANEL_H - 20, 0xFF9EB6D5);
-        graphics.centeredText(font, Component.literal("Зелья, взрывные зелья, туманные зелья, XP"),
-                width / 2, panelY + PANEL_H - 37, 0xFFB8DDFB);
+        drawToggle(graphics, mouseX, mouseY, "Auto Sprint", ModConfig.autoSprint);
+        graphics.centeredText(font, Component.literal("Удары без Java-кулдауна"),
+                width / 2, panelY + 119, 0xFFB8DDFB);
+        graphics.centeredText(font, Component.literal("Right Shift — открыть меню"),
+                width / 2, panelY + PANEL_H - 13, 0xFF9EB6D5);
     }
 
     private void drawToggle(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                            int index, String title, boolean enabled) {
+                            String title, boolean enabled) {
         int x = panelX + 20;
-        int y = panelY + 69 + index * 49;
+        int y = panelY + 69;
         boolean hovered = inside(mouseX, mouseY, x, y, PANEL_W - 40, ROW_H);
         rounded(graphics, x, y, PANEL_W - 40, ROW_H, 10,
                 hovered ? 0xFF30415F : 0xFF222D43);
@@ -84,14 +82,11 @@ public final class MainScreen extends Screen {
 
         double mouseX = event.x();
         double mouseY = event.y();
-        for (int i = 0; i < 2; i++) {
-            int y = panelY + 69 + i * 49;
-            if (inside(mouseX, mouseY, panelX + 20, y, PANEL_W - 40, ROW_H)) {
-                if (i == 0) ModConfig.autoSprint = !ModConfig.autoSprint;
-                else ModConfig.fastUse = !ModConfig.fastUse;
-                ModConfig.save();
-                return true;
-            }
+        int y = panelY + 69;
+        if (inside(mouseX, mouseY, panelX + 20, y, PANEL_W - 40, ROW_H)) {
+            ModConfig.autoSprint = !ModConfig.autoSprint;
+            ModConfig.save();
+            return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
