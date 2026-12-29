@@ -14,7 +14,6 @@ public final class ModConfig {
             .resolve("ilyastroymods.properties");
 
     public static boolean autoSprint = true;
-    public static boolean fastUse = true;
     public static int botCount = 1;
     public static String botName = "Popka";
     public static String botServerAddress = "";
@@ -31,7 +30,6 @@ public final class ModConfig {
             }
         }
         autoSprint = Boolean.parseBoolean(properties.getProperty("autoSprint", "true"));
-        fastUse = Boolean.parseBoolean(properties.getProperty("fastUse", "true"));
         botCount = parseInt(properties.getProperty("botCount"), 1, 1, BotManager.MAX_BOTS);
         botName = sanitizeName(properties.getProperty("botName", "Popka"));
         botServerAddress = properties.getProperty("botServerAddress", "");
@@ -40,7 +38,6 @@ public final class ModConfig {
     public static void save() {
         Properties properties = new Properties();
         properties.setProperty("autoSprint", Boolean.toString(autoSprint));
-        properties.setProperty("fastUse", Boolean.toString(fastUse));
         properties.setProperty("botCount", Integer.toString(botCount));
         properties.setProperty("botName", sanitizeName(botName));
         properties.setProperty("botServerAddress", botServerAddress == null ? "" : botServerAddress.trim());
