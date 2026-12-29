@@ -3,7 +3,8 @@
   "package": "ru.ilyastroymods.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "MinecraftClientAccessor"
+    "MinecraftClientAccessor",
+    "PlayerAttackCooldownMixin"
   ],
   "injectors": {
     "defaultRequire": 1
